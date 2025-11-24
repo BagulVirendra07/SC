@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head><title>Practical 6</title></head>
+<body>
+<h2>Practical 6</h2>
+
+<pre>
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.datasets import fetch_california_housing
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import mean_squared_error, r2_score
+import tensorflow as tf
+from tensorflow import keras
+from tensorflow.keras import layers
+
+# --- 1. Load California Housing Dataset ---
+# Load the dataset as a dictionary-like object with pandas DataFrames
+housing = fetch_california_housing(as_frame=True)
+X = housing.frame.drop(columns=['MedHouseVal'])
+y = housing.frame['MedHouseVal']
+
+print("--- Data Snapshot ---")
+print(X.head())
+print(f"\nTotal Samples: {X.shape[0]}, Features: {X.shape[1]}")
+
+# --- 2. Preprocess Data ---
+# Split data into training and testing sets
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# Standardize features (Crucial for ANN performance)
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+
+print(f"\nTraining set size: {X_train_scaled.shape[0]}")
+print(f"Test set size: {X_test_scaled.shape[0]}")
+
+# --- 3. Build ANN Model ---
+# The model uses the number of features as input shape
+input_shape = X_train_scaled.shape[1]
+
+model = keras.Sequential([
+    # Input Layer (implicitly defined by input_shape in the first Dense layer)
+    layers.Dense(64, activation='relu', input_shape=[input_shape]), 
+    
+    # Hidden Layer 1
+    layers.Dense(32, activation='relu'), 
+    
+    # Hidden Layer 2
+    layers.Dense(16, activation='relu'), 
+    
+    # Output Layer: 1 neuron with linear activation for regression output
+    layers.Dense(1, activation='linear') 
+])
+
+# 4. Compile and Train
+model.compile(
+    optimizer='adam',
+    loss='mse', # Mean Squared Error is the standard loss for regression
+    metrics=['mae'] # Mean Absolute Error for easier interpretation
+)
+
+print("\n--- Model Summary ---")
+model.summary()
+
+# Train the model
+history = model.fit(
+    X_train_scaled, y_train,
+    epochs=50, # Number of training iterations
+    batch_size=32,
+    validation_data=(X_test_scaled, y_test),
+    verbose=0 # Run silently
+)
+
+# --- 5. Evaluate Performance ---
+loss, mae = model.evaluate(X_test_scaled, y_test, verbose=0)
+print("\n--- Model Evaluation ---")
+print(f"Test Mean Squared Error (MSE): {loss:.4f}")
+print(f"Test Mean Absolute Error (MAE): {mae:.4f}")
+
+# Make predictions for more metrics
+y_pred = model.predict(X_test_scaled, verbose=0).flatten()
+
+# Calculate Root Mean Squared Error (RMSE)
+rmse = np.sqrt(mean_squared_error(y_test, y_pred))
+print(f"Test Root Mean Squared Error (RMSE): {rmse:.4f}")
+
+# Calculate R-squared (R2 Score)
+r2 = r2_score(y_test, y_pred)
+print(f"Test R-squared (R2 Score): {r2:.4f}")
+
+# --- 6. Visualization: Actual vs. Predicted ---
+plt.figure(figsize=(8, 6))
+
+# Scatter plot of actual vs. predicted values
+plt.scatter(y_test, y_pred, alpha=0.5, color='b', label='Predicted')
+
+# Plot the ideal line (y=x), where actual == predicted
+plt.plot([y.min(), y.max()], [y.min(), y.max()], 'r--', linewidth=2, label='Ideal Prediction')
+
+plt.title(f'Actual vs. Predicted House Prices (R2: {r2:.4f})')
+plt.xlabel('Actual Median House Value ($100,000s)')
+plt.ylabel('Predicted Median House Value ($100,000s)')
+plt.legend()
+plt.grid(True)
+plt.show()
+</pre>
+
+<a href="index.html">⬅ Back</a>
+</body>
+</html>

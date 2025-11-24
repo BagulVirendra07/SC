@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head><title>Practical 6</title></head>
+<body>
+<h2>Practical 2.2</h2>
+
+<pre>
+#simple linear regression
+
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+import matplotlib.pyplot as plt
+
+data = pd.read_csv("data.csv (1).csv")
+
+print(data.head())
+print("\nColumns :", data.columns)
+
+# Use the 2nd column as stock price (index = 1)
+Y = data.iloc[:, 1].values.reshape(-1, 1)
+
+# Use index as X
+X = np.arange(len(Y)).reshape(-1, 1)
+
+# Model
+reg = LinearRegression()
+reg.fit(X, Y)
+
+# Prediction
+pred = reg.predict(X)
+
+# Plot
+plt.figure(figsize=(10,5))
+plt.scatter(X, Y)
+plt.plot(X, pred, linewidth=2)
+plt.xlabel("Days")
+plt.ylabel("Stock Price")
+plt.title("Linear Regression Stock Price Trend")
+plt.show()
+
+#############################################2.2 way#########################################
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error, r2_score
+from sklearn.datasets import make_regression # Tool to generate perfect data
+
+# --- DATA IMPORT/GENERATION STEP ---
+# 1. Generate 100 samples (n_samples=100), 1 feature (n_features=1),
+#    and low noise (noise=10) for a clear linear fit.
+X, y, coef = make_regression(
+    n_samples=100,
+    n_features=1,
+    n_targets=1,
+    noise=10,
+    coef=True,
+    random_state=42
+)
+
+# X is the feature (YearsExperience equivalent), y is the target (Salary equivalent)
+print(f"--- Synthetic Data Generated ---")
+print(f"True Underlying Coefficient (W): {coef:.2f}")
+
+
+# 2. Split into train and test (30% test)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.3, random_state=42
+)
+
+# 3. Train the model (Single Neuron)
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+# 4. Predictions and Evaluation
+y_pred = model.predict(X_test)
+mse = mean_squared_error(y_test, y_pred)
+r2 = r2_score(y_test, y_pred)
+
+print("--- Single Neuron Linear Regression Results (Synthetic Data) ---")
+print(f"Learned Coefficient (w): {model.coef_[0]:.2f}")
+print(f"Intercept (b): {model.intercept_:.2f}")
+print(f"MSE (test): {mse:.2f}")
+print(f"R2 (test): {r2:.3f}") # Should be very close to 1.0
+
+# 5. Visualization
+plt.figure(figsize=(8, 5))
+plt.scatter(X_test, y_test, color='red', s=10, label='Actual Data')
+plt.plot(X_test, y_pred, color='blue', linewidth=2, label='Predicted Line (W*X + b)')
+plt.xlabel('Feature Value (X)')
+plt.ylabel('Target Value (Y)')
+plt.title('Linear Regression on Synthetic Data (Perfect for Exam)')
+plt.legend()
+plt.show()
+</pre>
+
+<a href="index.html">⬅ Back</a>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head><title>Practical 6</title></head>
+<body>
+<h2>Practical 6</h2>
+
+<pre>
+import tensorflow as tf
+from tensorflow import keras
+from sklearn.datasets import make_moons # Simple non-linear data
+from sklearn.model_selection import train_test_split
+import numpy as np
+
+# 1. Data Generation and Split
+X, Y = make_moons(n_samples=100, noise=0.1, random_state=42)
+X_train, _, Y_train, Y_test = train_test_split(X, Y, test_size=0.2)
+
+# 2. Define a minimal ANN Classifier
+model = keras.Sequential([
+    keras.layers.Dense(units=10, activation='relu', input_shape=(2,)),
+    keras.layers.Dense(units=1, activation='sigmoid')
+])
+
+# 3. Compile and Train
+model.compile(optimizer='adam', loss='binary_crossentropy', metrics=['accuracy'])
+model.fit(X_train, Y_train, epochs=50, verbose=0)
+
+# 4. Evaluate (simplified evaluation for brevity)
+_, accuracy = model.evaluate(X_train, Y_train, verbose=0) 
+
+print("--- Soft Computing Project: ANN Classification ---")
+print(f"Trained ANN on Moons dataset.")
+print(f"Training Accuracy: {accuracy*100:.2f}%")
+</pre>
+
+<a href="index.html">⬅ Back</a>
+</body>
+</html>

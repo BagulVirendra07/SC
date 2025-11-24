@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Practical 2 - Simple Linear Regression</title>
+</head>
+<body>
+<h2>Practical 2: Simple Linear Regression</h2>
+
+<pre>
+#simple linear regression
+
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+import matplotlib.pyplot as plt
+
+data = pd.read_csv("data.csv (1).csv")
+
+print(data.head())
+print("\nColumns :", data.columns)
+
+# Use the 2nd column as stock price (index = 1)
+Y = data.iloc[:, 1].values.reshape(-1, 1)
+
+# Use index as X
+X = np.arange(len(Y)).reshape(-1, 1)
+
+# Model
+reg = LinearRegression()
+reg.fit(X, Y)
+
+# Prediction
+pred = reg.predict(X)
+
+# Plot
+plt.figure(figsize=(10,5))
+plt.scatter(X, Y)
+plt.plot(X, pred, linewidth=2)
+plt.xlabel("Days")
+plt.ylabel("Stock Price")
+plt.title("Linear Regression Stock Price Trend")
+plt.show()
+</pre>
+
+<a href="index.html">⬅ Back</a>
+</body>
+</html>
